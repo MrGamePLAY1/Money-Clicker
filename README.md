@@ -1,32 +1,35 @@
 # Money Clicker
 
-A simple and addictive incremental clicker game built with HTML, CSS, and JavaScript. Click the button, earn money, and buy upgrades to automate your income!
+A polished incremental clicker game built with HTML, CSS, and JavaScript. Click to earn money, unlock upgrades, complete achievements, collect random bonuses, and build passive income.
 
 ## Features
 
-- **Click to Earn:** The core mechanic! Click the "Print Money" button to increase your bank balance.
-- **Upgrades:**
-    - **Auto Clicker:** Automatically earns money for you every second.
-    - **Fast Auto Clicker:** A more powerful upgrade that boosts your passive income even faster.
-- **Save System:** Automatically saves your progress locally so you don't lose your hard-earned cash.
-    - **Manual Save:** Click the "Save" button to save immediately.
-    - **Auto Save:** The game saves automatically in the background.
-    - **Load Game:** Restore your progress with the click of a button.
-- **Sleek UI:** Dark mode interface with satisfying animations and responsive design.
+- Manual and passive income with time-based earnings
+- Five escalating upgrades with quantity tracking
+- Buy 1, Buy 10, and Buy Max controls
+- Offline earnings for up to 12 hours
+- Achievement milestones and progress notifications
+- Random timed bonus events
+- Automatic and manual local saves
+- Saved achievements, quantities, settings, and upgrade costs
+- Compact number formatting
+- Sound, particle, and motion preferences
+- Responsive mobile layout and keyboard-accessible controls
 
 ## How to Play
 
-1.  Open `index.html` in your web browser.
-2.  Click the "Print Money" button to start earning.
-3.  Once you have enough money, the **Upgrades** section will appear.
-4.  Purchase upgrades to increase your CPS (Clicks Per Second).
-5.  Watch your bank balance grow!
+1. Open `index.html` in your browser.
+2. Click the money bag or press Enter/Space while it is focused.
+3. Unlock and purchase upgrades as your balance grows.
+4. Use the Buy controls to purchase a quantity or the maximum affordable amount.
+5. Progress is saved automatically and can also be saved manually.
 
-## Technologies Used
+## Technologies
 
-- **HTML5:** For structure and layout.
-- **CSS3:** For styling, animations, and responsive design.
-- **JavaScript (ES6):** For game logic, state management, and local storage handling.
+- HTML5
+- CSS3
+- Vanilla JavaScript
+- Browser Local/Session Storage
 
 ## Installation
 
@@ -45,3 +48,7 @@ Pull requests are welcome. For major changes, please open an issue first to disc
 ## License
 
 [MIT](https://choosealicense.com/licenses/mit/)
+
+## Progression Edition
+
+Money Clicker now includes a long-term idle economy with 12 business tiers, Buy 1/10/Max costs, 26 achievements, prestige Shards, permanent prestige upgrades, golden bonuses, click combos, fingerwork upgrades, lifetime statistics, and 24-hour offline earnings.

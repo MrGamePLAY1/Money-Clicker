@@ -15,6 +15,12 @@ let money = 0;
 let clickPower = 0.01;
 let last_known_click_time = 0;
 let totalClicks = 0; // Total number of clicks made by the player
+let buyMode = '1';
+const playerSettings = {
+  sound: true,
+  particles: true,
+  compactNumbers: true
+};
 
 // Purchase Count
 let buyCount = 0; // Number of CPS upgrades purchased
@@ -374,36 +380,68 @@ const bonus_events = {
 }
 
 // Load Save function
-function loadGame() {
-  const savedData = sessionStorage.getItem('moneyClickerSave') || localStorage.getItem('moneyClickerSave');
-  if (savedData) {
-    const gameSaveData = JSON.parse(savedData);
-    money = gameSaveData.money;
-    clickPower = gameSaveData.clickPower;
-    cps = gameSaveData.cps;
-    cps_display = gameSaveData.cps_display;
-    clickerupgradeCost = gameSaveData.clickerupgradeCost;
-    fastClickerUpgradeCost = gameSaveData.fastClickerUpgradeCost;
-    totalClicks = gameSaveData.totalClicks || 0; // Load total clicks, default to 0 if not present
-
-
-    buyCount = gameSaveData.buyCount || 0;
-    fastClickerCount = gameSaveData.fastClickerCount || 0;
-    printerCount = gameSaveData.printerCount || 0;
-    grannyCount = gameSaveData.grannyCount || 0;
-    farmCount = gameSaveData.farmCount || 0;
-
-
-    updateUI();
-    log.log('Game Loaded: $' + money.toFixed(2));
-    displayLoadSaveMessage();
-  } else {
-    log.log('No save data found.');
+function loadGame(showMessage = true) {
+  const savedData = localStorage.getItem('moneyClickerSave') || sessionStorage.getItem('moneyClickerSave');
+  if (!savedData) {
+    if (showMessage) displayLoadSaveMessage('No save data found');
+    return false;
   }
-}
+
+  try {
+    const saved = JSON.parse(savedData);
+    money = Number.isFinite(saved.money) ? Math.max(0, saved.money) : 0;
+    clickPower = Number.isFinite(saved.clickPower) ? Math.max(0.01, saved.clickPower) : 0.01;
+    cps = Number.isFinite(saved.cps) ? Math.max(0, saved.cps) : 0;
+    cps_display = Number.isFinite(saved.cps_display) ? saved.cps_display : cps;
+    totalClicks = Number.isFinite(saved.totalClicks) ? saved.totalClicks : 0;
+
+    clickerupgradeCost = Number.isFinite(saved.clickerupgradeCost) ? saved.clickerupgradeCost : 0.1;
+    fastClickerUpgradeCost = Number.isFinite(saved.fastClickerUpgradeCost) ? saved.fastClickerUpgradeCost : 1;
+    printerUpgradeCost = Number.isFinite(saved.printerUpgradeCost) ? saved.printerUpgradeCost : 35;
+    grannyUpgradeCost = Number.isFinite(saved.grannyUpgradeCost) ? saved.grannyUpgradeCost : 200;
+    farmUpgradeCost = Number.isFinite(saved.farmUpgradeCost) ? saved.farmUpgradeCost : 500;
+
+    buyCount = saved.buyCount || 0;
+    fastClickerCount = saved.fastClickerCount || 0;
+    printerCount = saved.printerCount || 0;
+    grannyCount = saved.grannyCount || 0;
+    farmCount = saved.farmCount || 0;
+
+    Object.keys(saved.achievements || {}).forEach(key => {
+      if (achievements[key]) achievements[key].unlocked = Boolean(saved.achievements[key]);
+    });
+    Object.assign(playerSettings, saved.settings || {});
+
+    const elapsed = saved.savedAt
+      ? Math.max(0, Math.min(12 * 60 * 60, (Date.now() - saved.savedAt) / 1000))
+      : 0;
+    const offline = cps * clickPower * elapsed;
+    if (offline >= 0.01) {
+      money += offline;
+      const summary = document.getElementById('offline-summary');
+      if (summary) {
+        summary.textContent = `Welcome back! You earned ${formatMoney(offline)} while away.`;
+        summary.classList.remove('hidden');
+        setTimeout(() => summary.classList.add('hidden'), 7000);
+      }
+    }
+
+    initializeAchievements();
+    applyPlayerSettings();
+    updateUI();
+    if (showMessage) displayLoadSaveMessage('Game Loaded Successfully!');
+    return true;
+  } catch (error) {
+    localStorage.removeItem('moneyClickerSave');
+    sessionStorage.removeItem('moneyClickerSave');
+    if (showMessage) displayLoadSaveMessage('Save could not be read. Starting a new game.');
+    return false;
+  }
+};
 
 // Message showing loaded save
-function displayLoadSaveMessage() {
+function displayLoadSaveMessage(message = 'Game Loaded Successfully!') {
+  alertBox.textContent = message;
   alertBox.classList.remove('hidden');
   setTimeout(() => {
     alertBox.classList.add('hidden');
@@ -417,8 +455,9 @@ function displayMessage() {
 
 // play sound
 function playClickSound() {
-  clickSound.currentTime = 0; // Rewind to the start
-  clickSound.play();
+  if (!playerSettings.sound) return;
+  clickSound.currentTime = 0;
+  clickSound.play().catch(() => {});
 }
 
 // Auto save every 2 minutes
@@ -442,71 +481,117 @@ function autoSave() {
   };
   localStorage.setItem('moneyClickerSave', JSON.stringify(autoSave));
   sessionStorage.setItem('moneyClickerSave', JSON.stringify(autoSave));
-    autosaveAlertBox.classList.remove('hidden');
-      setTimeout(() => {
-      autosaveAlertBox.classList.add('hidden');
-    }, 3000);
-  }
-
-// Load Save function
-function loadGame() {
-  const savedData = sessionStorage.getItem('moneyClickerSave') || localStorage.getItem('moneyClickerSave');
-  if (savedData) {
-    const gameSaveData = JSON.parse(savedData);
-    money = gameSaveData.money;
-    clickPower = gameSaveData.clickPower;
-    cps = gameSaveData.cps;
-    cps_display = gameSaveData.cps_display;
-    clickerupgradeCost = gameSaveData.clickerupgradeCost;
-    fastClickerUpgradeCost = gameSaveData.fastClickerUpgradeCost;
-    // todo: add quantity of upgrades purchased to save data
-
-    printerUpgradeCost = gameSaveData.printerUpgradeCost || 35;
-    grannyUpgradeCost = gameSaveData.grannyUpgradeCost || 200;
-    farmUpgradeCost = gameSaveData.farmUpgradeCost || 500;
-    buyCount = gameSaveData.buyCount || 0;
-    fastClickerCount = gameSaveData.fastClickerCount || 0;
-    printerCount = gameSaveData.printerCount || 0;
-    grannyCount = gameSaveData.grannyCount || 0;
-    farmCount = gameSaveData.farmCount || 0;
-
-    // Update quantity displays after loading
-    upgradeQuantitySpan.textContent = "x" + buyCount;
-    fastQuantitySpan.textContent = "x" + fastClickerCount;
-    printerQuantitySpan.textContent = "x" + printerCount;
-    grannyQuantitySpan.textContent = "x" + grannyCount;
-    farmQuantitySpan.textContent = "x" + farmCount;
-
-    updateUI();
-    log.log('Game Loaded: $' + money.toFixed(2));
-    displayLoadSaveMessage();
-  } else {
-    log.log('No save data found.');
-  }
+  autosaveAlertBox.classList.remove('hidden');
+  setTimeout(() => {
+    autosaveAlertBox.classList.add('hidden');
+  }, 3000);
 }
 
 // Save Game function
-function saveGame() {
-  const gameSaveData = {
-    money: money,
-    clickPower: clickPower,
-    cps: cps,
-    cps_display: cps_display,
-    clickerupgradeCost: clickerupgradeCost,
-    fastClickerUpgradeCost: fastClickerUpgradeCost,
-    printerUpgradeCost: printerUpgradeCost,
-    grannyUpgradeCost: grannyUpgradeCost,
-    farmUpgradeCost: farmUpgradeCost,
-    buyCount: buyCount,
-    fastClickerCount: fastClickerCount,
-    printerCount: printerCount,
-    grannyCount: grannyCount,
-    farmCount: farmCount
+function saveGame(showMessage = false) {
+  const data = {
+    money, clickPower, cps, cps_display, dps_display, totalClicks,
+    clickerupgradeCost, fastClickerUpgradeCost, printerUpgradeCost, grannyUpgradeCost, farmUpgradeCost,
+    buyCount, fastClickerCount, printerCount, grannyCount, farmCount,
+    achievements: collectSaveAchievementState(), settings: playerSettings, savedAt: Date.now()
   };
-  localStorage.setItem('moneyClickerSave', JSON.stringify(gameSaveData));
-  sessionStorage.setItem('moneyClickerSave', JSON.stringify(gameSaveData));
-  log.log('Game Saved: $' + money.toFixed(2)); 
+  const serialized = JSON.stringify(data);
+  localStorage.setItem('moneyClickerSave', serialized);
+  sessionStorage.setItem('moneyClickerSave', serialized);
+  if (showMessage) {
+    autosaveAlertBox.textContent = 'Game Saved!';
+    autosaveAlertBox.classList.remove('hidden');
+    setTimeout(() => autosaveAlertBox.classList.add('hidden'), 3000);
+  }
+};
+
+autoSave = function() {
+  saveGame(false);
+  autosaveAlertBox.classList.remove('hidden');
+  setTimeout(() => autosaveAlertBox.classList.add('hidden'), 3000);
+};
+
+// Player-experience enhancements
+function formatMoney(value) {
+  const amount = Math.max(0, Number(value) || 0);
+  if (!playerSettings.compactNumbers) {
+    return '$' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  if (amount >= 1e12) return '$' + (amount / 1e12).toFixed(2).replace(/\.?0+$/, '') + 'T';
+  if (amount >= 1e9) return '$' + (amount / 1e9).toFixed(2).replace(/\.?0+$/, '') + 'B';
+  if (amount >= 1e6) return '$' + (amount / 1e6).toFixed(2).replace(/\.?0+$/, '') + 'M';
+  if (amount >= 1e3) return '$' + (amount / 1e3).toFixed(2).replace(/\.?0+$/, '') + 'K';
+  return '$' + amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
+
+function applyPlayerSettings() {
+  const soundToggle = document.getElementById('sound-toggle');
+  const particlesToggle = document.getElementById('particles-toggle');
+  const compactToggle = document.getElementById('compact-toggle');
+  if (soundToggle) soundToggle.checked = playerSettings.sound;
+  if (particlesToggle) particlesToggle.checked = playerSettings.particles;
+  if (compactToggle) compactToggle.checked = playerSettings.compactNumbers;
+  coinDiv && (coinDiv.style.display = playerSettings.particles ? '' : 'none');
+}
+
+function collectSaveAchievementState() {
+  const state = {};
+  Object.keys(achievements).forEach(key => state[key] = achievements[key].unlocked);
+  return state;
+}
+
+// Safer random-bonus multiplier
+let bonusMultiplierExpiresAt = 0;
+let bonusBaseClickPower = clickPower;
+bonus_events.cps_upgrade.effect = () => {
+  if (bonusMultiplierExpiresAt <= Date.now()) bonusBaseClickPower = clickPower;
+  clickPower = bonusBaseClickPower * 2;
+  bonusMultiplierExpiresAt = Date.now() + 30000;
+  updateUI();
+  setTimeout(() => {
+    if (Date.now() >= bonusMultiplierExpiresAt) {
+      clickPower = bonusBaseClickPower;
+      updateUI();
+    }
+  }, 30050);
+};
+
+const handleBonusActivation = () => {
+  randomBonus.click();
+};
+randomBonus.addEventListener('keydown', event => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    handleBonusActivation();
+  }
+});
+
+// Use particle setting to reduce effects on weaker devices
+const originalRain = rain;
+rain = function() {
+  if (!playerSettings.particles) return;
+  for (let i = 0; i < 12; i++) {
+    setTimeout(() => {
+      const coin = document.createElement('div');
+      coin.className = 'coin';
+      coin.style.left = Math.random() * 100 + 'vw';
+      coin.style.animationDuration = (Math.random() * 0.8 + 0.8) + 's';
+      coinDiv.appendChild(coin);
+      setTimeout(() => coin.remove(), 1600);
+    }, i * 70);
+  }
+};
+
+// Manual and automatic save/load connections
+const manualSaveButton = document.getElementById('save-btn');
+if (manualSaveButton) manualSaveButton.addEventListener('click', () => saveGame(true));
+window.addEventListener('beforeunload', () => saveGame(false));
+
+// Apply compact UI, load save, and keep the existing loop alive safely
+applyPlayerSettings();
+loadGame(false);
+initializeAchievements();
+updateUI();
 
 // Click Button - Play Sound
 clickBtn.addEventListener('click', (e) => {
@@ -661,20 +746,22 @@ function gameRun() {
 
 function dynamicLoop() {
   updateUI();
-  let currentCps = (typeof cps_display !== 'undefined' && cps_display > 0) ? cps_display : 1;
-  let delay = 1000 / currentCps;
-  if(delay < 16) delay = 16;
-  setTimeout(dynamicLoop, delay);
+  setTimeout(dynamicLoop, 250);
 }
 dynamicLoop();
 
 setInterval(function() {
-  console.log('Auto-saving game...');
   autoSave();
 }, 120000); // 120,000 milliseconds = 2 minutes
 
 
 // Functions
+const originalUpdateUI = updateUI;
+updateUI = function() {
+  originalUpdateUI();
+  moneyDisplay.textContent = formatMoney(money).replace(/^\$/, '');
+};
+
 function updateUI() {
   checkAndRevealUpgrades();
   checkAchievements();
@@ -721,7 +808,136 @@ function updateUI() {
   manageUpgradeBtn(farmUpgradeBtn, farmUpgradeCost, 500);
 }
 
-// Initial setup on page load
+// Complete player-experience setup
 initializeAchievements();
 updateUI();
 scheduleNextBonusEvent();
+
+let purchaseInProgress = false;
+document.querySelectorAll('.buy-mode').forEach(button => {
+  button.addEventListener('click', () => {
+    buyMode = button.dataset.buyMode;
+    document.querySelectorAll('.buy-mode').forEach(item => item.classList.remove('active'));
+    button.classList.add('active');
+  });
+});
+
+[cpsUpgradeBtn, fastClickerUpgradeBtn, printerUpgradeBtn, grannyUpgradeBtn, farmUpgradeBtn].forEach(button => {
+  button.addEventListener('click', () => {
+    if (purchaseInProgress || buyMode === '1') return;
+    purchaseInProgress = true;
+    if (buyMode === '10') {
+      for (let i = 0; i < 9; i++) button.click();
+    } else {
+      for (let i = 0; i < 1000; i++) {
+        if (button.disabled) break;
+        button.click();
+      }
+    }
+    purchaseInProgress = false;
+  });
+});
+
+const settingsBtnFinal = document.getElementById('settings-btn');
+const settingsPanelFinal = document.getElementById('settings-panel');
+if (settingsBtnFinal && settingsPanelFinal) {
+  settingsBtnFinal.addEventListener('click', () => {
+    const opening = settingsPanelFinal.classList.contains('hidden');
+    settingsPanelFinal.classList.toggle('hidden');
+    settingsBtnFinal.setAttribute('aria-expanded', String(opening));
+  });
+}
+
+['sound-toggle', 'particles-toggle', 'compact-toggle'].forEach(id => {
+  const toggle = document.getElementById(id);
+  if (!toggle) return;
+  toggle.addEventListener('change', () => {
+    playerSettings.sound = document.getElementById('sound-toggle').checked;
+    playerSettings.particles = document.getElementById('particles-toggle').checked;
+    playerSettings.compactNumbers = document.getElementById('compact-toggle').checked;
+    applyPlayerSettings();
+    saveGame(false);
+  });
+});
+
+loadGame = function(showMessage = true) {
+  const raw = localStorage.getItem('moneyClickerSave') || sessionStorage.getItem('moneyClickerSave');
+  if (!raw) {
+    if (showMessage) displayLoadSaveMessage('No save data found');
+    return false;
+  }
+  try {
+    const saved = JSON.parse(raw);
+    money = Number.isFinite(saved.money) ? Math.max(0, saved.money) : 0;
+    clickPower = Number.isFinite(saved.clickPower) ? saved.clickPower : 0.01;
+    cps = Number.isFinite(saved.cps) ? saved.cps : 0;
+    cps_display = Number.isFinite(saved.cps_display) ? saved.cps_display : cps;
+    totalClicks = Number.isFinite(saved.totalClicks) ? saved.totalClicks : 0;
+    clickerupgradeCost = Number.isFinite(saved.clickerupgradeCost) ? saved.clickerupgradeCost : 0.1;
+    fastClickerUpgradeCost = Number.isFinite(saved.fastClickerUpgradeCost) ? saved.fastClickerUpgradeCost : 1;
+    printerUpgradeCost = Number.isFinite(saved.printerUpgradeCost) ? saved.printerUpgradeCost : 35;
+    grannyUpgradeCost = Number.isFinite(saved.grannyUpgradeCost) ? saved.grannyUpgradeCost : 200;
+    farmUpgradeCost = Number.isFinite(saved.farmUpgradeCost) ? saved.farmUpgradeCost : 500;
+    buyCount = saved.buyCount || 0;
+    fastClickerCount = saved.fastClickerCount || 0;
+    printerCount = saved.printerCount || 0;
+    grannyCount = saved.grannyCount || 0;
+    farmCount = saved.farmCount || 0;
+
+    Object.keys(saved.achievements || {}).forEach(key => {
+      if (achievements[key]) achievements[key].unlocked = Boolean(saved.achievements[key]);
+    });
+    Object.assign(playerSettings, saved.settings || {});
+
+    const elapsed = saved.savedAt
+      ? Math.max(0, Math.min(12 * 60 * 60, (Date.now() - saved.savedAt) / 1000))
+      : 0;
+    const offline = cps * clickPower * elapsed;
+    if (offline >= 0.01) {
+      money += offline;
+      const summary = document.getElementById('offline-summary');
+      summary.textContent = `Welcome back! You earned ${formatMoney(offline)} while away.`;
+      summary.classList.remove('hidden');
+      setTimeout(() => summary.classList.add('hidden'), 7000);
+    }
+
+    initializeAchievements();
+    applyPlayerSettings();
+    updateUI();
+    if (showMessage) displayLoadSaveMessage('Game Loaded Successfully!');
+    return true;
+  } catch (error) {
+    localStorage.removeItem('moneyClickerSave');
+    sessionStorage.removeItem('moneyClickerSave');
+    if (showMessage) displayLoadSaveMessage('Save could not be read. Starting a new game.');
+    return false;
+  }
+};
+
+saveGame = function(showMessage = false) {
+  const achievementSave = {};
+  Object.keys(achievements).forEach(key => achievementSave[key] = Boolean(achievements[key].unlocked));
+  const data = {
+    money, clickPower, cps, cps_display, dps_display, totalClicks,
+    clickerupgradeCost, fastClickerUpgradeCost, printerUpgradeCost, grannyUpgradeCost, farmUpgradeCost,
+    buyCount, fastClickerCount, printerCount, grannyCount, farmCount,
+    achievements: achievementSave, settings: playerSettings, savedAt: Date.now()
+  };
+  const serialized = JSON.stringify(data);
+  localStorage.setItem('moneyClickerSave', serialized);
+  sessionStorage.setItem('moneyClickerSave', serialized);
+  if (showMessage) {
+    autosaveAlertBox.textContent = 'Game Saved!';
+    autosaveAlertBox.classList.remove('hidden');
+    setTimeout(() => autosaveAlertBox.classList.add('hidden'), 3000);
+  }
+};
+
+playClickSound = function() {
+  if (!playerSettings.sound) return;
+  clickSound.currentTime = 0;
+  clickSound.play().catch(() => {});
+};
+
+applyPlayerSettings();
+loadGame(false);

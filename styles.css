@@ -91,10 +91,11 @@ body {
     color: var(--text);
 }
 
+.achievement-description,
 .achievement-desc {
-    font-size: 0.8rem;
-    color: var(--muted);
-    margin-top: 5px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 5px;
 }
 
 
@@ -618,4 +619,93 @@ footer a:hover {
 
 .hidden {
   display: none;
+}
+
+/* Player-experience controls */
+.shop-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+}
+
+.shop-header #upgrade-text { margin: 0; }
+
+.buy-controls {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.buy-mode,
+.settings-btn {
+  padding: 0.45rem 0.65rem;
+  border-radius: 0.55rem;
+  font-size: 0.78rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+.buy-mode.active {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.settings-panel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0.8rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--card-border);
+  border-radius: 0.75rem;
+  background: rgba(0, 0, 0, 0.18);
+  font-size: 0.82rem;
+}
+
+.offline-summary {
+  margin: 0.25rem auto 1rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 0.65rem;
+  color: var(--accent);
+  background: rgba(52, 211, 153, 0.08);
+}
+
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 3px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+#save-btn,
+#load-save-btn {
+  touch-action: manipulation;
+}
+
+@media (max-width: 700px) {
+  body { justify-content: flex-start; gap: 1rem; padding: 0.75rem; }
+  .achievements,
+  .game-card,
+  #roadmap { width: min(100%, 520px); }
+  .achievements { margin-top: 0; }
+  .achievements-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .upgrade { width: 100%; padding: 8px 10px; }
+  .icon-container img { width: 42px; }
+  .upgrade-info { padding-left: 8px; }
+  .upgrade-cost-area { min-width: 72px; padding: 6px 8px; }
+  #click-btn img { width: 115px; height: 115px; }
+  #save-btn,
+  #load-save-btn { position: fixed; top: 0.65rem; z-index: 300; }
+  #save-btn { right: 0.65rem; }
+  #load-save-btn { left: 0.65rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
