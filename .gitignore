@@ -1,11 +1,3 @@
-# Ignore everything
-*
-
-# But don't ignore these files/directories
-!index.html
-!sounds/
-!images/
-!images/*
-!script.min.js
-!.gitignore
-!*/
+.DS_Store
+node_modules/
+test-results/
