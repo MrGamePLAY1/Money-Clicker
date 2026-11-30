@@ -1,333 +1,52 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://img.buymeacoffee.com; media-src 'self'">
-    <meta http-equiv="X-Content-Type-Options" content="nosniff">
-    <meta http-equiv="X-XSS-Protection" content="1; mode=block">
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" crossorigin="anonymous">
-    <link rel="stylesheet" href="game.css">
-    <script src="game.js" defer></script>
-
-    
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; object-src 'none'; base-uri 'none'"
+    />
+    <meta name="theme-color" content="#122d26" />
+    <meta
+      name="description"
+      content="Build a financial empire, one coin at a time. A free incremental game with businesses, collectible coins and prestige."
+    />
     <title>Money Clicker</title>
-    <link rel="icon" type="image/png" href="images/favicon.png">
-</head>
-<body>
-
-    <!-- Coin falling -->
-    <div id="coin-container"></div>
-    
-    <div id="random-bonus" class="alert hidden" role="button" tabindex="0" aria-label="Collect random bonus">
-        <img id="randomEvent" src="images/random-piggy.png" width="80" height="80" alt="Piggy bank random bonus">
-    </div>
-
-    <div class="achievements">
-        <div class="achievements-header">
-            <h3>Achievements</h3>
-        </div>
-            <div id="achievements-grid" class="achievements-grid">
-        </div>
-    </div>
-
-    <div class="game-card">
-        <button id="load-save-btn" type="button">Load Save</button>
-        <button id="save-btn" type="button">Save</button>
-        <h1>Money Clicker</h1>
-        
-
-    <div id="alert" class="alert hidden" role="status" aria-live="polite">
-    Game Loaded Successfully!
-    </div>
-
-    <div id="autosave-alert" class="alert hidden" role="status" aria-live="polite">
-    Game Auto-Saved!
-    </div>
-
-        <p id="offline-summary" class="offline-summary hidden" role="status"></p>
-        
-        <p id="about">Welcome to Money Clicker! <br> Money Clicker is a moderate-paced incremental game 
-            where players start with nothing and build a financial empire one tap at a time.
-            From humble beginnings clicking for pocket change to managing massive 
-            automated investments and global conglomerates, the game captures the addictive thrill 
-            of exponential growth.
-        </p>
-
-    <button id="click-btn" type="button" aria-label="Earn money by clicking">
-        <img id="dollar" src="images/dollar.png" alt="" class="money-bag">
-    </button>
-
-        <h2 id="balance-container" aria-live="polite">$<span id="legacy-money-display">0</span></h2>
-
-        <div class="meta">
-            CPS: <span id="cps-display"></span><br>
-            $/Second: <span id="dps-display"></span>
-        </div>
-
-        <div class="shop">
-            <div class="shop-header">
-                <h3 id="upgrade-text">Upgrades</h3>
-                <div class="buy-controls" aria-label="Upgrade purchase quantity">
-                    <button type="button" class="buy-mode active" data-buy-mode="1">Buy 1</button>
-                    <button type="button" class="buy-mode" data-buy-mode="10">Buy 10</button>
-                    <button type="button" class="buy-mode" data-buy-mode="max">Buy Max</button>
-                </div>
-                <button id="settings-btn" type="button" class="settings-btn" aria-expanded="false" aria-controls="settings-panel">Settings</button>
-            </div>
-
-            <div id="settings-panel" class="settings-panel hidden">
-                <label><input id="sound-toggle" type="checkbox" checked> Sound effects</label>
-                <label><input id="particles-toggle" type="checkbox" checked> Coin effects</label>
-                <label><input id="compact-toggle" type="checkbox" checked> Compact numbers</label>
-            </div>
-
-            <div class="upgrade-grid">
-
-                <button id="cps-upgrade" class="upgrade hidden">
-                    <div class="icon-container">
-                        <img src="images/basic.png" alt="Cursor">
-                    </div>
-
-                    <div class="upgrade-info">
-                        <span class="upgrade-title">Auto Clicker</span>
-                        <span class="upgrade-power">+1 CPS</span>
-                    </div>
-
-                    <div class="upgrade-cost-area">
-                        <span class="cost-label">Buy</span>
-                        <span class="cost-value">$<span id="cps-upgrade-cost">0.20</span></span>
-                    </div>
-
-                    <div class="upgrade-quantity">
-                        <span id="cps-upgrade-quantity">x0</span>
-                    </div>
-
-                </button>
-
-                <button id="fast-clicker-upgrade" class="upgrade hidden">
-                    <div class="icon-container">
-                         <img src="images/cursor.png" alt="Cursor">
-                    </div>
-                    
-                    <div class="upgrade-info">
-                        <span class="upgrade-title">Fast Auto Clicker</span>
-                         <span class="upgrade-power">+3 CPS</span>
-                    </div>
-
-                    <div class="upgrade-cost-area">
-                        <span class="cost-label">Buy</span>
-                        <span class="cost-value">$<span id="fast-clicker-upgrade-cost"></span></span>
-                    </div>
-
-
-                    <div class="upgrade-quantity">
-                        <span id="fast-upgrade-quantity">x0</span>
-                    </div>
-                </button>
-
-                <button id="printer-upgrade" class="upgrade hidden">
-                    <div class="icon-container">
-                        <img src="images/printer.png" alt="Printer">
-                    </div>
-
-                    <div class="upgrade-info">
-                        <span class="upgrade-title">Money Printer</span>
-                        <span class="upgrade-power">+10 CPS</span>
-                    </div>
-
-                    <div class="upgrade-cost-area">
-                        <span class="cost-label">Buy</span>
-                        <span class="cost-value">$<span id="printer-upgrade-cost"></span></span>
-                    </div>
-
-
-                    <div class="upgrade-quantity">
-                        <span id="printer-upgrade-quantity">x0</span>
-                    </div>
-                </button>
-
-                <button id="granny-upgrade" class="upgrade hidden">
-                    <div class="icon-container">
-                        <img src="images/granny.png" height="90px" alt="Granny's Mattress">
-                    </div>
-
-                    <div class="upgrade-info">
-                        <span class="upgrade-title">Granny's Wet Mattress</span>
-                        <span class="upgrade-power">+50 CPS</span>
-                    </div>
-
-                    <div class="upgrade-cost-area">
-                        <span class="cost-label">Buy</span>
-                        <span class="cost-value">$<span id="granny-upgrade-cost"></span></span>
-                    </div>
-
-
-                    <div class="upgrade-quantity">
-                        <span id="granny-upgrade-quantity">x0</span>
-                    </div>
-                </button>
-
-                <button id="farm-upgrade" class="upgrade hidden">
-                    <div class="icon-container">
-                        <img src="images/money-farm.png" alt="farm">
-                    </div>
-
-                    <div class="upgrade-info">
-                        <span class="upgrade-title">Money Farm</span>
-                        <span class="upgrade-power">+100 CPS</span>
-                    </div>
-
-                    <div class="upgrade-cost-area">
-                        <span class="cost-label">Buy</span>
-                        <span class="cost-value">$<span id="farm-upgrade-cost"></span></span>
-                    </div>
-
-
-                    <div class="upgrade-quantity">
-                        <span id="farm-upgrade-quantity">x0</span>
-                    </div>
-                </button>
-            </div>
-        </div>
-    </div>
-    
-    <div id="roadmap">
-        <h2>Roadmap</h2>
-        
-        <div class="roadmap-phase">
-            <h3>v0.5 - Near Term (High Priority)</h3>
-            <ul>
-                <li>More Upgrades and Items to Purchase</li>
-                <li>Achievements and Milestones</li>
-            </ul>
-        </div>
-        
-        <div class="roadmap-phase">
-            <h3>v0.6 - Medium Term</h3>
-            <ul>
-                <li>Prestige System for Resetting Progress with Bonuses</li>
-                <li>Enhanced Graphics and Animations</li>
-            </ul>
-        </div>
-        
-        <div class="roadmap-phase">
-            <h3>v1.0 - Long Term (Polish)</h3>
-            <ul>
-                <li>Sound Effects and Background Music</li>
-                <li>Mobile Optimization</li>
-            </ul>
-        </div>
-    </div>
-
-    <footer class="game-footer">
-        <h5>What's New (v0.5.6)</h5>
-        <h3>16/02/2026</h3>
-        <ul id="change-log">
-           <li>General bug fixes check changelog.</li>
-           <li>Added more achievements.</li>
-           <li>Added random bonus feature.</li>
-        </ul>
-
-        
-        <p><a href="https://github.com/MrGamePLAY1/Money-Clicker/blob/main/CHANGELOG.md" target="_blank">View Full Changelog</a></p>
-        <p style="margin-top: 1rem; opacity: 0.6;">Created by MrGamePLAY1</p>
-        <a href="https://buymeacoffee.com/mrgameplay"><img src="https://img.buymeacoffee.com/button-api/?text=Buy me a beer&emoji=🍺&slug=mrgameplay&button_colour=BD5FFF&font_colour=ffffff&font_family=Cookie&outline_colour=000000&coffee_colour=FFDD00" /></a>
-    </footer>
-
-<main class="app-shell">
-        <header class="topbar panel">
-            <div class="brand"><span class="brand-mark">$</span> Money Clicker</div>
-            <div class="top-actions"><button id="save-button" type="button">Save</button><button id="load-button" type="button">Load</button></div>
-        </header>
-
-        <aside class="left-column">
-            <section class="click-panel panel">
-                <div class="world-orb"></div>
-                <button id="money-button" class="money-core" type="button" aria-label="Earn money"><span class="core-dollar">$</span></button>
-                <div class="balance-wrap"><h1 class="balance"><span class="balance-prefix">$</span><span id="money-display">0</span></h1></div>
-                <div class="income-row">
-                    <span class="stat-pill"><strong id="per-second-display">$0 / sec</strong></span>
-                    <span class="stat-pill"><strong id="click-value-display">$1 / click</strong></span>
-                </div>
-                <div id="combo-display" class="combo-row">×1</div>
-                <div class="milestone"><span id="next-milestone"></span></div>
-                <button id="click-upgrade-button" class="click-upgrade" type="button"><span id="click-level">Level 0</span> · Fingerwork upgrade · <strong id="click-upgrade-cost">$25</strong></button>
-            </section>
-        </aside>
-
-        <section class="center-column">
-            <div class="shop-panel panel">
-                <nav class="nav-tabs" aria-label="Game sections">
-                    <button class="nav-tab active" type="button" data-tab="business">Businesses</button>
-                    <button class="nav-tab" type="button" data-tab="achievements">Achievements</button>
-                    <button class="nav-tab" type="button" data-tab="prestige">Prestige</button>
-                    <button class="nav-tab" type="button" data-tab="statistics">Statistics</button>
-                </nav>
-
-                <div id="business-panel" class="tab-panel active">
-                    <div class="buy-bar"><strong>Businesses</strong><div class="buy-modes" aria-label="Purchase quantity">
-                        <button class="buy-mode active" type="button" data-mode="1">Buy 1</button>
-                        <button class="buy-mode" type="button" data-mode="10">Buy 10</button>
-                        <button class="buy-mode" type="button" data-mode="max">Buy Max</button>
-                    </div></div>
-                    <div id="building-grid" class="building-grid"></div>
-                </div>
-
-                <div id="achievements-panel" class="tab-panel"><div id="achievement-grid" class="achievement-grid"></div></div>
-
-                <div id="prestige-panel" class="tab-panel">
-                    <div class="prestige-hero">
-                        <h2>Reform the Empire</h2><p>Reset buildings and cash to gain permanent Shards.</p>
-                        <strong id="prestige-gain">0</strong><span>Potential Shards · Current multiplier <b id="prestige-multiplier">100%</b></span>
-                        <button id="prestige-button" class="prestige-button" type="button">Reform Empire</button>
-                    </div>
-                    <div class="prestige-upgrades">
-                        <article class="prestige-upgrade"><div><h4>Market Mastery</h4><p>+25% income for every level</p></div><button type="button" data-prestige-upgrade="market">Buy · 2</button></article>
-                        <article class="prestige-upgrade"><div><h4>Automation Guild</h4><p>+12% income for every level</p></div><button type="button" data-prestige-upgrade="workforce">Buy · 3</button></article>
-                        <article class="prestige-upgrade"><div><h4>Perfected Systems</h4><p>+20% income for every level</p></div><button type="button" data-prestige-upgrade="automation">Buy · 5</button></article>
-                    </div>
-                </div>
-
-                <div id="statistics-panel" class="tab-panel">
-                    <div class="stats-card panel">
-                        <h3>Lifetime Statistics</h3>
-                        <div class="stat-line"><span>Lifetime earnings</span><span id="lifetime-stat">$0</span></div>
-                        <div class="stat-line"><span>Total clicks</span><span id="total-clicks-stat">0</span></div>
-                        <div class="stat-line"><span>Businesses owned</span><span id="buildings-stat">0</span></div>
-                        <div class="stat-line"><span>Achievements</span><span id="achievements-stat">0 / 0</span></div>
-                        <div class="stat-line"><span>Time played</span><span id="playtime-stat">0s</span></div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <aside class="right-column">
-            <section class="stats-card panel">
-                <h3>Empire Status</h3>
-                <div class="stat-line"><span>Buildings</span><span id="building-count-badge">0</span></div>
-                <div class="stat-line"><span>Shards</span><span id="shards-display">0</span></div>
-                <div class="stat-line"><span>Prestiges</span><span id="prestige-count">0</span></div>
-                <div class="stat-line"><span>Shard total</span><span id="shard-count">0</span></div>
-                <div class="stat-line"><span>Next reform</span><span id="prestige-potential">+0 Shards</span></div>
-            </section>
-            <section class="settings-card panel">
-                <h3>Settings</h3>
-                <label>Sound <input id="setting-sound" type="checkbox"></label>
-                <label>Particles <input id="setting-particles" type="checkbox"></label>
-                <label>Reduced motion <input id="setting-reduced" type="checkbox"></label>
-                <label>Compact numbers <input id="setting-compact" type="checkbox"></label>
-                <div class="save-tools"><button id="export-button" type="button">Export</button><button id="import-button" type="button">Import</button><button id="reset-button" class="danger" type="button">Reset</button></div>
-            </section>
-        </aside>
+    <link rel="icon" href="images/favicon.png" />
+    <link rel="stylesheet" href="game.css" />
+    <script type="module" src="src/app.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <div class="mast">
+        <a href="#game" class="brand"
+          ><b aria-hidden="true">$</b> Money Clicker</a
+        ><span id="save-status" role="status">Opening ledger…</span>
+      </div>
+      <nav aria-label="Game sections"></nav>
+    </header>
+    <main>
+      <div id="warning" role="alert"></div>
+      <div id="return"></div>
+      <div id="events"></div>
+      <section id="view"></section>
     </main>
-
-    <button id="golden-bonus" class="hidden" type="button" aria-label="Collect golden bonus">🧧</button>
-    <div id="toast-area" class="toast-area" aria-live="polite"></div>
-    <div id="coin-burst"></div>
-</body>
+    <footer>
+      <span>Money Clicker · Fictional currency</span
+      ><a
+        href="https://github.com/MrGamePLAY1/Money-Clicker/issues"
+        target="_blank"
+        rel="noopener"
+        >Player feedback ↗</a
+      >
+    </footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <input
+      hidden
+      type="file"
+      id="file"
+      accept=".json,application/json"
+    /><noscript>Enable JavaScript to play Money Clicker.</noscript>
+  </body>
 </html>

@@ -1,3 +1,11 @@
+# Progression launch candidate · 30 November 2026
+
+- Added twelve businesses, bulk orders, manual and passive upgrades, prestige and six permanent perks.
+- Added Golden Opportunities, cosmetic collections, seasonal rewards, achievements and three reporting periods.
+- Added a versioned microdollar ledger, recoverable local saves, tab ownership, legacy migration and 24-hour offline earnings.
+- Replaced missing homepage assets with a responsive game, keyboard controls, optional synthesized audio and accessible settings.
+- Added repeatable arithmetic, state, browser and balance checks. Feedback is available from the game footer.
+
 # Changelog
 
 All notable changes to this project will be documented in this file.
